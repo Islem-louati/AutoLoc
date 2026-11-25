@@ -2,7 +2,6 @@ package tn.esprit.autoloc.autolocapi.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -10,6 +9,8 @@ import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.autolocapi.domain.Agence;
 import tn.esprit.autoloc.autolocapi.domain.Employe;
 import tn.esprit.autoloc.autolocapi.service.IAgenceService;
+import tn.esprit.autoloc.autolocapi.web.dto.AgenceDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.AgenceMapper;
 
 import java.util.List;
 
@@ -20,56 +21,57 @@ import java.util.List;
 public class AgenceController {
 
     private final IAgenceService agenceService;
+    private final AgenceMapper mapper;
 
     @Operation(summary = "Lister les agences", description = "Retourne la liste complète des agences")
-    @ApiResponse(responseCode = "200", description = "Liste retournée avec succès")
     @GetMapping
-    public List<Agence> findAll() {
-        return agenceService.findAll();
+    public List<AgenceDTO> findAll() {
+        // Utilisation de toDtoList
+        return mapper.toDtoList(agenceService.findAll());
     }
 
-    @Operation(summary = "Consulter une agence", description = "Retourne l'agence correspondant à l'identifiant")
-    @ApiResponse(responseCode = "200", description = "Agence trouvée")
-    @ApiResponse(responseCode = "404", description = "Agence introuvable")
+    @Operation(summary = "Consulter une agence")
     @GetMapping("{id}")
-    public Agence findById(@Parameter(description = "Identifiant de l'agence") @PathVariable Long id) {
-        return agenceService.findById(id);
+    public AgenceDTO findById(@Parameter(description = "Identifiant de l'agence") @PathVariable Long id) {
+        return mapper.toDto(agenceService.findById(id));
     }
 
-    @Operation(summary = "Ajouter une agence", description = "Crée une agence. L'identifiant doit être vide")
-    @ApiResponse(responseCode = "201", description = "Agence créée")
-    @ApiResponse(responseCode = "400", description = "Données invalides ou identifiant déjà renseigné")
+    @Operation(summary = "Ajouter une agence")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Agence create(@RequestBody Agence agence) {
-        return agenceService.create(agence);
+    public AgenceDTO create(@RequestBody AgenceDTO dto) {
+        // Utilisation de fromDto
+        Agence entity = mapper.fromDto(dto);
+        Agence saved = agenceService.create(entity);
+        return mapper.toDto(saved);
     }
 
-    @Operation(summary = "Modifier une agence", description = "Met à jour les champs d'une agence existante")
-    @ApiResponse(responseCode = "200", description = "Agence modifiée")
-    @ApiResponse(responseCode = "400", description = "Données invalides")
-    @ApiResponse(responseCode = "404", description = "Agence introuvable")
+    @Operation(summary = "Modifier une agence")
     @PutMapping("{id}")
-    public Agence update(@PathVariable Long id, @RequestBody Agence agence) {
-        return agenceService.update(id, agence);
+    public AgenceDTO update(@PathVariable Long id, @RequestBody AgenceDTO dto) {
+        // Utilisation de fromDto
+        Agence entity = mapper.fromDto(dto);
+        Agence updated = agenceService.update(id, entity);
+        return mapper.toDto(updated);
     }
 
-    @Operation(summary = "Supprimer une agence", description = "Supprime une agence (sans véhicules rattachés)")
-    @ApiResponse(responseCode = "204", description = "Agence supprimée")
-    @ApiResponse(responseCode = "404", description = "Agence introuvable")
+    @Operation(summary = "Supprimer une agence")
     @DeleteMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         agenceService.deleteById(id);
     }
+
     @GetMapping("{id}/simulation")
     public String simuler(@PathVariable Long id,
                           @RequestParam int jours,
                           @RequestParam tn.esprit.autoloc.autolocapi.calcul.VehiculeOffre offre) {
         return agenceService.simuler(id, jours, offre);
     }
+
     @PutMapping("{id}/employes")
-    public Agence addEmployes(@PathVariable Long id, @RequestBody List<Employe> employes) {
-        return agenceService.addEmployesToAgence(id, employes);
+    public AgenceDTO addEmployes(@PathVariable Long id, @RequestBody List<Employe> employes) {
+        Agence agence = agenceService.addEmployesToAgence(id, employes);
+        return mapper.toDto(agence);
     }
 }

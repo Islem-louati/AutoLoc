@@ -8,8 +8,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import tn.esprit.autoloc.autolocapi.domain.Paiement;
 import tn.esprit.autoloc.autolocapi.service.IPaiementService;
+import tn.esprit.autoloc.autolocapi.web.dto.PaiementDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.PaiementMapper;
 
 import java.util.List;
 
@@ -20,19 +21,21 @@ import java.util.List;
 public class PaiementController {
 
     private final IPaiementService service;
+    private final PaiementMapper mapper;
+
 
     @Operation(summary = "Lister les paiements")
     @ApiResponse(responseCode = "200", description = "Liste retournée")
     @GetMapping
-    public List<Paiement> findAll() {
-        return service.findAll();
+    public List<PaiementDTO> findAll() {
+        return mapper.toDtoList(service.findAll());
     }
 
     @Operation(summary = "Consulter un paiement")
     @ApiResponse(responseCode = "200", description = "Paiement trouvé")
     @ApiResponse(responseCode = "404", description = "Paiement introuvable")
     @GetMapping("{id}")
-    public Paiement findById(@PathVariable Long id) {
-        return service.findById(id);
+    public PaiementDTO findById(@PathVariable Long id) {
+        return mapper.toDto(service.findById(id));
     }
 }

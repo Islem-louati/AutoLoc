@@ -6,8 +6,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.autolocapi.domain.Reservation;
 import tn.esprit.autoloc.autolocapi.service.IReservationService;
+import tn.esprit.autoloc.autolocapi.web.dto.ReservationDTO;
+import tn.esprit.autoloc.autolocapi.web.dto.ReservationMapper;
 
 import java.util.List;
 
@@ -18,37 +19,33 @@ import java.util.List;
 public class ReservationController {
 
     private final IReservationService service;
+    private final ReservationMapper mapper;
+
 
     @Operation(summary = "Lister les réservations")
     @ApiResponse(responseCode = "200", description = "Liste retournée")
     @GetMapping
-    public List<Reservation> findAll() {
-        return service.findAll();
-    }
+    public List<ReservationDTO> findAll() { return mapper.toDtoList(service.findAll()); }
 
     @Operation(summary = "Consulter une réservation")
     @ApiResponse(responseCode = "200", description = "Réservation trouvée")
     @ApiResponse(responseCode = "404", description = "Réservation introuvable")
     @GetMapping("{id}")
-    public Reservation findById(@PathVariable Long id) {
-        return service.findById(id);
-    }
-
+    public ReservationDTO findById(@PathVariable Long id) { return mapper.toDto(service.findById(id)); }
     @Operation(summary = "Ajouter une réservation")
     @ApiResponse(responseCode = "201", description = "Réservation créée")
     @ApiResponse(responseCode = "400", description = "Données invalides")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Reservation create(@RequestBody Reservation reservation) {
-        return service.create(reservation);
+    public ReservationDTO create(@RequestBody ReservationDTO dto) {
+        return mapper.toDto(service.create(mapper.fromDto(dto)));
     }
-
     @Operation(summary = "Modifier une réservation")
     @ApiResponse(responseCode = "200", description = "Réservation modifiée")
     @ApiResponse(responseCode = "404", description = "Réservation introuvable")
     @PutMapping("{id}")
-    public Reservation update(@PathVariable Long id, @RequestBody Reservation reservation) {
-        return service.update(id, reservation);
+    public ReservationDTO update(@PathVariable Long id, @RequestBody ReservationDTO dto) {
+        return mapper.toDto(service.update(id, mapper.fromDto(dto)));
     }
 
     @Operation(summary = "Supprimer une réservation")
@@ -56,7 +53,6 @@ public class ReservationController {
     @ApiResponse(responseCode = "404", description = "Réservation introuvable")
     @DeleteMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
-        service.deleteById(id);
-    }
+    public void delete(@PathVariable Long id) { service.deleteById(id); }
+
 }

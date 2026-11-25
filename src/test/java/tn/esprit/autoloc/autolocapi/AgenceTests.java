@@ -2,7 +2,6 @@ package tn.esprit.autoloc.autolocapi;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
@@ -17,19 +16,24 @@ import tn.esprit.autoloc.autolocapi.domain.StatutVehicule;
 import tn.esprit.autoloc.autolocapi.domain.Vehicule;
 import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
 import tn.esprit.autoloc.autolocapi.service.IAgenceService;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+
 import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
-import static org.junit.jupiter.api.Assertions.fail;
-@Disabled("Tests des anciens ateliers")
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.fail;
+
+@Disabled("Tests des anciens ateliers")
 @SpringBootTest
 public class AgenceTests {
+
     @Autowired
     private AgenceRepositoryMock basicAgenceRepository;
+
     @Autowired
     private IAgenceRepository fullAgenceRepository;
+
     @Autowired
     private IAgenceService agenceService;
 
@@ -65,7 +69,7 @@ public class AgenceTests {
         vehicules.add(v2);
         agence.setVehicules(vehicules);
 
-        repository.save(agence);
+        repository.save(agence); // Utilisation du paramètre (plus d'erreur)
     }
 
     @Test
@@ -80,11 +84,9 @@ public class AgenceTests {
 
     private void loadAgence(CrudRepository<Agence, Long> repository, String typeDepot) {
         StringBuilder sb = new StringBuilder();
-
         sb.append("=== Chargement via ").append(typeDepot).append(" ===\n");
 
-
-        for (Agence agence : basicAgenceRepository.findAll()) {
+        for (Agence agence : repository.findAll()) {
             sb.append("Agence id=").append(agence.getIdAgence())
                     .append(", nom=").append(agence.getNom())
                     .append(", nb vehicules=").append(agence.getVehicules().size())
@@ -96,7 +98,6 @@ public class AgenceTests {
                         .append("\n");
             }
         }
-
         fail(sb.toString());
     }
 
@@ -108,12 +109,11 @@ public class AgenceTests {
     @Test
     void fullLoadAgence() {
         loadAgence(fullAgenceRepository, "JpaRepository (full)");
-
     }
+
     @Test
     void loadSortedAgences() {
         StringBuilder sb = new StringBuilder();
-
         Sort sort = Sort.by(Sort.Direction.DESC, "idAgence");
 
         for (Agence agence : fullAgenceRepository.findAll(sort)) {
@@ -122,17 +122,14 @@ public class AgenceTests {
                     .append(", ville=").append(agence.getVille())
                     .append("\n");
         }
-
         fail(sb.toString());
     }
 
     @Test
     void loadPagedAgences() {
         StringBuilder sb = new StringBuilder();
-
         Sort sort = Sort.by(Sort.Direction.DESC, "idAgence");
         Pageable pageable = PageRequest.of(0, 2, sort);
-
         Page<Agence> page = fullAgenceRepository.findAll(pageable);
 
         sb.append("Nombre total de pages=").append(page.getTotalPages())
@@ -145,9 +142,9 @@ public class AgenceTests {
                     .append(", ville=").append(agence.getVille())
                     .append("\n");
         }
-
         fail(sb.toString());
     }
+
     @Test
     void createAgence() {
         Agence agence = new Agence();
@@ -157,10 +154,10 @@ public class AgenceTests {
         agence.setTelephone("74123456");
 
         Agence creee = agenceService.create(agence);
-
         assertNotNull(creee.getIdAgence());
     }
 }
+
 @Repository
 interface AgenceRepositoryMock extends CrudRepository<Agence, Long> {
 }
