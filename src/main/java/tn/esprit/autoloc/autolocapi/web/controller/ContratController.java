@@ -3,6 +3,7 @@ package tn.esprit.autoloc.autolocapi.web.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -37,14 +38,14 @@ public class ContratController {
     @ApiResponse(responseCode = "400", description = "Données invalides")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ContratDTO create(@RequestBody ContratDTO dto) {
+    public ContratDTO create(@Valid @RequestBody ContratDTO dto) {
         return mapper.toDto(service.create(mapper.fromDto(dto)));
     }
     @Operation(summary = "Modifier un contrat")
     @ApiResponse(responseCode = "200", description = "Contrat modifié")
     @ApiResponse(responseCode = "404", description = "Contrat introuvable")
     @PutMapping("{id}")
-    public ContratDTO update(@PathVariable Long id, @RequestBody ContratDTO dto) {
+    public ContratDTO update(@Valid @PathVariable Long id, @RequestBody ContratDTO dto) {
         return mapper.toDto(service.update(id, mapper.fromDto(dto)));
     }
     @Operation(summary = "Supprimer un contrat")

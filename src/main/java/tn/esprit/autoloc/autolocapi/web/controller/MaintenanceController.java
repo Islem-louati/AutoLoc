@@ -3,6 +3,7 @@ package tn.esprit.autoloc.autolocapi.web.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -38,14 +39,14 @@ public class MaintenanceController {
     @ApiResponse(responseCode = "400", description = "Données invalides")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public MaintenanceDTO create(@RequestBody MaintenanceDTO dto) {
+    public MaintenanceDTO create(@Valid @RequestBody MaintenanceDTO dto) {
         return mapper.toDto(service.create(mapper.fromDto(dto)));
     }
     @Operation(summary = "Modifier une maintenance")
     @ApiResponse(responseCode = "200", description = "Maintenance modifiée")
     @ApiResponse(responseCode = "404", description = "Maintenance introuvable")
     @PutMapping("{id}")
-    public MaintenanceDTO update(@PathVariable Long id, @RequestBody MaintenanceDTO dto) {
+    public MaintenanceDTO update(@Valid @PathVariable Long id, @RequestBody MaintenanceDTO dto) {
         return mapper.toDto(service.update(id, mapper.fromDto(dto)));
     }
 

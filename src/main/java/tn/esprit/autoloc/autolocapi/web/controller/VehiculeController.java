@@ -3,6 +3,7 @@ package tn.esprit.autoloc.autolocapi.web.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -44,7 +45,7 @@ public class VehiculeController {
     @ApiResponse(responseCode = "400", description = "Données invalides")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public VehiculeDTO create(@RequestBody VehiculeDTO dto) {
+    public VehiculeDTO create( @Valid @RequestBody VehiculeDTO dto) {
         Vehicule entity = mapper.fromDto(dto);
         return mapper.toDto(service.create(entity));
     }
@@ -52,7 +53,7 @@ public class VehiculeController {
     @ApiResponse(responseCode = "200", description = "Véhicule modifié")
     @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
     @PutMapping("{id}")
-    public VehiculeDTO update(@PathVariable Long id, @RequestBody VehiculeDTO dto) {
+    public VehiculeDTO update(@Valid @PathVariable Long id, @RequestBody VehiculeDTO dto) {
         Vehicule entity = mapper.fromDto(dto);
         return mapper.toDto(service.update(id, entity));
     }

@@ -3,6 +3,7 @@ package tn.esprit.autoloc.autolocapi.web.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -37,14 +38,14 @@ public class EmployeController {
     @ApiResponse(responseCode = "400", description = "Données invalides")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public EmployeDTO create(@RequestBody EmployeDTO dto) {
+    public EmployeDTO create(@Valid @RequestBody EmployeDTO dto) {
         return mapper.toDto(service.create(mapper.fromDto(dto)));
     }
     @Operation(summary = "Modifier un employé")
     @ApiResponse(responseCode = "200", description = "Employé modifié")
     @ApiResponse(responseCode = "404", description = "Employé introuvable")
     @PutMapping("{id}")
-    public EmployeDTO update(@PathVariable Long id, @RequestBody EmployeDTO dto) {
+    public EmployeDTO update(@Valid @PathVariable Long id, @RequestBody EmployeDTO dto) {
         return mapper.toDto(service.update(id, mapper.fromDto(dto)));
     }
     @Operation(summary = "Supprimer un employé")

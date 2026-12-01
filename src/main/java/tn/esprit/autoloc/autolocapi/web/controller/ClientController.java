@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.autolocapi.web.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -29,12 +30,12 @@ public class ClientController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ClientDTO create(@RequestBody ClientDTO dto) {
+    public ClientDTO create( @Valid @RequestBody ClientDTO dto) {
         return mapper.toDto(service.create(mapper.fromDto(dto)));
     }
 
     @PutMapping("{id}")
-    public ClientDTO update(@PathVariable Long id, @RequestBody ClientDTO dto) {
+    public ClientDTO update(@Valid @PathVariable Long id, @RequestBody ClientDTO dto) {
         return mapper.toDto(service.update(id, mapper.fromDto(dto)));
     }
 

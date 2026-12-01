@@ -3,6 +3,7 @@ package tn.esprit.autoloc.autolocapi.web.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -39,7 +40,7 @@ public class AgenceController {
     @Operation(summary = "Ajouter une agence")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public AgenceDTO create(@RequestBody AgenceDTO dto) {
+    public AgenceDTO create(@Valid @RequestBody AgenceDTO dto) {
         // Utilisation de fromDto
         Agence entity = mapper.fromDto(dto);
         Agence saved = agenceService.create(entity);
@@ -48,7 +49,7 @@ public class AgenceController {
 
     @Operation(summary = "Modifier une agence")
     @PutMapping("{id}")
-    public AgenceDTO update(@PathVariable Long id, @RequestBody AgenceDTO dto) {
+    public AgenceDTO update( @Valid @PathVariable Long id, @RequestBody AgenceDTO dto) {
         // Utilisation de fromDto
         Agence entity = mapper.fromDto(dto);
         Agence updated = agenceService.update(id, entity);

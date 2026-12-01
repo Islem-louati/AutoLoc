@@ -1,18 +1,27 @@
 package tn.esprit.autoloc.autolocapi.web.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import lombok.Data;
+
+@Data
 public class AgenceDTO {
+    private Long idAgence;
+
+    @NotBlank(message = "Le nom est obligatoire")
     private String nom;
+
+    @NotBlank(message = "La ville est obligatoire")
     private String ville;
+
+    @NotBlank(message = "L'adresse est obligatoire")
     private String adresse;
+
+    @NotBlank(message = "Le téléphone est obligatoire")
+    @Pattern(regexp = "^\\\\d{8}$", message = "Le téléphone doit contenir 8 chiffres")
     private String telephone;
 
+    private Integer effectif;
 }
+
