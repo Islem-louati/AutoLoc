@@ -12,7 +12,9 @@ public interface IVehiculeService extends IGenericService<Vehicule, Long> {
     Vehicule affecterAgence(Long id,Long agenceId);
     Vehicule affecterEquipement(Long idVehicule, Long idEquipement);
     List<Vehicule> findVehiculesByTarifMin(BigDecimal tarif);
-
-
-
+    Vehicule findByImmatriculation(String immatriculation);
+    List<Vehicule> findVehiculesByAgenceEffectif(Integer effectif);
+    List<String> findAllMarques();
+    List<Vehicule> findVehiculesAboveAverageTarif();
+    Vehicule addDefaultVehicule();
 }

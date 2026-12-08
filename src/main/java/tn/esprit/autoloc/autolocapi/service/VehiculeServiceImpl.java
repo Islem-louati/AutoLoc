@@ -6,7 +6,9 @@ import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.autolocapi.Utils;
 import tn.esprit.autoloc.autolocapi.calcul.ITarificationStrategy;
 import tn.esprit.autoloc.autolocapi.calcul.VehiculeOffre;
+import tn.esprit.autoloc.autolocapi.domain.CategorieVehicule;
 import tn.esprit.autoloc.autolocapi.domain.Equipement;
+import tn.esprit.autoloc.autolocapi.domain.StatutVehicule;
 import tn.esprit.autoloc.autolocapi.domain.Vehicule;
 import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
@@ -14,6 +16,9 @@ import tn.esprit.autoloc.autolocapi.repository.IEquipementRepository;
 import tn.esprit.autoloc.autolocapi.repository.IVehiculeRepository;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -110,5 +115,39 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
                 tarif,
                 Sort.by(Sort.Direction.DESC, "tarifJournalier")
         );
+    }
+    @Override
+    public Vehicule findByImmatriculation(String immatriculation) {
+        return ((IVehiculeRepository) repository).findByImmatriculationJPQL(immatriculation)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule", immatriculation));
+    }
+    @Override
+    public List<Vehicule> findVehiculesByAgenceEffectif(Integer effectif) {
+        return ((IVehiculeRepository) repository).findByAgenceEffectifGreaterThanEqualJPQL(effectif);
+    }
+    @Override
+    public List<String> findAllMarques() {
+        return ((IVehiculeRepository) repository).findAllMarquesJPQL();
+    }
+    @Override
+    public List<Vehicule> findVehiculesAboveAverageTarif() {
+        return ((IVehiculeRepository) repository).findVehiculesAboveAverageTarifJPQL();
+    }
+    @Override
+    public Vehicule addDefaultVehicule() {
+        Vehicule v = new Vehicule();
+
+        // AJOUT DU FUSEAU HORAIRE ICI
+        String immat = "TUN-" + LocalDateTime.now(ZoneId.of("Africa/Tunis"))
+                .format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+
+        v.setImmatriculation(immat);
+        v.setMarque("Par défaut");
+        v.setModele("Standard");
+        v.setCategorie(CategorieVehicule.CITADINE);
+        v.setStatut(StatutVehicule.DISPONIBLE);
+        v.setTarifJournalier(new BigDecimal("100.00"));
+
+        return repository.save(v);
     }
 }

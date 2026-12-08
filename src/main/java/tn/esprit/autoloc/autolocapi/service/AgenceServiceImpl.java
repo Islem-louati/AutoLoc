@@ -5,6 +5,7 @@ import tn.esprit.autoloc.autolocapi.Utils;
 import tn.esprit.autoloc.autolocapi.calcul.VehiculeOffre;
 import tn.esprit.autoloc.autolocapi.domain.Agence;
 import tn.esprit.autoloc.autolocapi.domain.Employe;
+import tn.esprit.autoloc.autolocapi.repository.AgenceVehiculeCountDTO;
 import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
 
 import java.util.List;
@@ -84,5 +85,9 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
     @Override
     public List<Agence> findByAdressePartielle(String adresse) {
         return ((IAgenceRepository) repository).findByAdresseContaining(adresse);
+    }
+    @Override
+    public List<AgenceVehiculeCountDTO> getAgencesWithVehiculeCount() {
+        return ((IAgenceRepository) repository).findAgencesWithVehiculeCount();
     }
 }

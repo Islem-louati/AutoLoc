@@ -54,4 +54,8 @@ public class ContratController {
     @DeleteMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) { service.deleteById(id); }
+    @GetMapping("annee-en-cours")
+    public List<ContratDTO> getContratsAnneeEnCours() {
+        return mapper.toDtoList(service.getContratsAnneeEnCours());
+    }
 }
