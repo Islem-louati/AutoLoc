@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.autolocapi.service;
 
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.autolocapi.Utils;
 import tn.esprit.autoloc.autolocapi.calcul.ITarificationStrategy;
@@ -12,6 +13,7 @@ import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
 import tn.esprit.autoloc.autolocapi.repository.IEquipementRepository;
 import tn.esprit.autoloc.autolocapi.repository.IVehiculeRepository;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -102,5 +104,11 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
         // 4. Sauvegarder
         return repository.save(vehicule);
     }
-
+    @Override
+    public List<Vehicule> findVehiculesByTarifMin(BigDecimal tarif) {
+        return ((IVehiculeRepository) repository).findByTarifJournalierGreaterThanEqual(
+                tarif,
+                Sort.by(Sort.Direction.DESC, "tarifJournalier")
+        );
+    }
 }

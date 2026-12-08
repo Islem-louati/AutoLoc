@@ -61,4 +61,28 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
     public Agence addEmployesToAgence(Long idAgence, List<Employe> employes) {
         throw new UnsupportedOperationException("L'ajout d'employés n'est pas implémenté dans l'implémentation basique.");
     }
+    @Override
+    public Agence findByNomExact(String nom) {
+        IAgenceRepository agenceRepo = (IAgenceRepository) repository;
+        List<Agence> agences = agenceRepo.findByNom(nom);
+
+        // Cas 1 : Aucun résultat -> ResourceNotFoundException (404)
+        if (agences.isEmpty()) {
+            throw new tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException("Agence", nom);
+        }
+
+        // Cas 2 : Plusieurs résultats -> NonUniqueResultException (409)
+        if (agences.size() > 1) {
+            throw new tn.esprit.autoloc.autolocapi.exception.NonUniqueResultException(
+                    "Plusieurs agences trouvées avec le nom : " + nom
+            );
+        }
+
+        // Cas 3 : Un seul résultat -> On le retourne
+        return agences.get(0);
+    }
+    @Override
+    public List<Agence> findByAdressePartielle(String adresse) {
+        return ((IAgenceRepository) repository).findByAdresseContaining(adresse);
+    }
 }

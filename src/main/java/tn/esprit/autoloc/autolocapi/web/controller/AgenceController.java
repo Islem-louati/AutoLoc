@@ -75,4 +75,12 @@ public class AgenceController {
         Agence agence = agenceService.addEmployesToAgence(id, employes);
         return mapper.toDto(agence);
     }
+    @GetMapping("search/by-nom")
+    public AgenceDTO findByNom(@RequestParam String nom) {
+        return mapper.toDto(agenceService.findByNomExact(nom));
+    }
+    @GetMapping("search/by-adresse")
+    public List<AgenceDTO> findByAdresse(@RequestParam String adresse) {
+        return mapper.toDtoList(agenceService.findByAdressePartielle(adresse));
+    }
 }
