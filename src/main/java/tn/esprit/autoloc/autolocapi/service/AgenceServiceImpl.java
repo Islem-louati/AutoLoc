@@ -1,10 +1,15 @@
 package tn.esprit.autoloc.autolocapi.service;
 
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.autolocapi.Utils;
 import tn.esprit.autoloc.autolocapi.calcul.VehiculeOffre;
 import tn.esprit.autoloc.autolocapi.domain.Agence;
 import tn.esprit.autoloc.autolocapi.domain.Employe;
+import tn.esprit.autoloc.autolocapi.io.AgenceReporterFactory;
+import tn.esprit.autoloc.autolocapi.io.IAgenceReporter;
+import tn.esprit.autoloc.autolocapi.io.ReportBehavior;
+import tn.esprit.autoloc.autolocapi.io.ReportType;
 import tn.esprit.autoloc.autolocapi.repository.AgenceVehiculeCountDTO;
 import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
 
@@ -89,5 +94,42 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
     @Override
     public List<AgenceVehiculeCountDTO> getAgencesWithVehiculeCount() {
         return ((IAgenceRepository) repository).findAgencesWithVehiculeCount();
+    }
+    @Override
+    @Scheduled(fixedRate = 15000)
+    @ReportBehavior(type = ReportType.LOGGER)
+    public void checkEffectif() {
+        // 1. Créer le reporter (comme avant)
+        IAgenceReporter reporter = AgenceReporterFactory.createReport(this);
+
+        // 2. En-tête
+        reporter.putHeader("vérification de l'effectif en cours...");
+
+        // 3. Récupérer les statistiques
+        List<AgenceVehiculeCountDTO> stats = ((IAgenceRepository) repository).findAgencesWithEmployesCount();
+
+        boolean incoherenceTrouvee = false;
+
+        // 4. Parcourir et comparer
+        for (AgenceVehiculeCountDTO stat : stats) {
+            int effectifEnregistre = stat.getEffectif() != null ? stat.getEffectif() : 0;
+            long nbEmployesReel = stat.getNbEmployes() != null ? stat.getNbEmployes() : 0;
+
+            if (effectifEnregistre != nbEmployesReel) {
+                reporter.putEffectif("INCOHÉRENCE : Agence '" + stat.getNom() + "' - Effectif enregistré : "
+                        + effectifEnregistre + ", Nombre réel : " + nbEmployesReel);
+                incoherenceTrouvee = true;
+            }
+        }
+
+        if (!incoherenceTrouvee) {
+            reporter.putEffectif("Aucune incohérence détectée. Tous les effectifs sont conformes.");
+        }
+
+        reporter.putHeader("=== Fin du contrôle des effectifs ===");
+    }
+    @Override
+    public List<AgenceVehiculeCountDTO> getAgencesWithEmployesCount() {
+        throw new UnsupportedOperationException("Non implémenté dans l'implémentation basique");
     }
 }

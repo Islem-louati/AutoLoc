@@ -14,4 +14,8 @@ public interface IAgenceRepository extends JpaRepository<Agence, Long> {
             "FROM Agence a LEFT JOIN a.vehicules v " +
             "GROUP BY a.idAgence, a.nom")
     List<AgenceVehiculeCountDTO> findAgencesWithVehiculeCount();
+    @Query("SELECT a.nom as nom, a.effectif as effectif, COUNT(e) as nbEmployes " +
+            "FROM Agence a LEFT JOIN a.employes e " +
+            "GROUP BY a.idAgence, a.nom, a.effectif")
+    List<AgenceVehiculeCountDTO> findAgencesWithEmployesCount();
 }

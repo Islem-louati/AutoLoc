@@ -2,14 +2,19 @@
 package tn.esprit.autoloc.autolocapi.service;
 
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.autolocapi.calcul.VehiculeOffre;
 import tn.esprit.autoloc.autolocapi.domain.Agence;
 import tn.esprit.autoloc.autolocapi.domain.Employe;
 import tn.esprit.autoloc.autolocapi.domain.Vehicule;
+import tn.esprit.autoloc.autolocapi.io.AgenceReporterFactory;
+import tn.esprit.autoloc.autolocapi.io.IAgenceReporter;
 import tn.esprit.autoloc.autolocapi.io.IRapport;
 import tn.esprit.autoloc.autolocapi.io.RapportFactory;
+import tn.esprit.autoloc.autolocapi.repository.AgenceVehiculeCountDTO;
 import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
 
 import java.util.List;
@@ -20,7 +25,7 @@ public class AgenceServiceDecorator extends AgenceServiceImpl {
     private final IEmployeService employeService;
 
     private final IVehiculeService vehiculeService;
-
+    private static final Logger log = LoggerFactory.getLogger(AgenceServiceDecorator.class);
 
     public AgenceServiceDecorator(IAgenceRepository repository, IVehiculeService vehiculeService,IEmployeService employeService) {
         super(repository);
@@ -72,4 +77,10 @@ public class AgenceServiceDecorator extends AgenceServiceImpl {
         // 4. Sauvegarder l'agence
         return repository.save(agence);
     }
+    @Override
+    public List<AgenceVehiculeCountDTO> getAgencesWithEmployesCount() {
+        // On caste le repository générique en IAgenceRepository
+        return ((IAgenceRepository) repository).findAgencesWithEmployesCount();
+    }
+
 }
