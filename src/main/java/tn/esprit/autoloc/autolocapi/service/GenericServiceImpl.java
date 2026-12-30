@@ -59,7 +59,7 @@ public abstract class GenericServiceImpl<T, ID> implements IGenericService<T, ID
     @Override
     public void deleteById(ID id) {
         if (!repository.existsById(id)) {
-            throw new ResourceNotFoundException(getEntityName() + " introuvable avec l'id " + id, id.toString());
+            throw new ResourceNotFoundException(getEntityName(), id);
         }
         repository.deleteById(id);
     }

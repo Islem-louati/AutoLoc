@@ -139,8 +139,7 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
 
         // AJOUT DU FUSEAU HORAIRE ICI
         String immat = "TUN-" + LocalDateTime.now(ZoneId.of("Africa/Tunis"))
-                .format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-
+                .format(DateTimeFormatter.ofPattern("uuuuMMddHHmmss"));
         v.setImmatriculation(immat);
         v.setMarque("Par défaut");
         v.setModele("Standard");

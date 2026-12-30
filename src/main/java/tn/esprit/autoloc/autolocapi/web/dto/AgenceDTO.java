@@ -19,7 +19,7 @@ public class AgenceDTO {
     private String adresse;
 
     @NotBlank(message = "Le téléphone est obligatoire")
-    @Pattern(regexp = "^\\\\d{8}$", message = "Le téléphone doit contenir 8 chiffres")
+    @Pattern(regexp = "^\\d{8}$", message = "Le téléphone doit contenir 8 chiffres")
     private String telephone;
 
     private Integer effectif;

@@ -22,7 +22,6 @@ import java.util.List;
 public class VehiculeController {
 
     private final IVehiculeService service;
-    private final IVehiculeService iVehiculeService;
     private final VehiculeMapper mapper;
 
 
@@ -73,7 +72,7 @@ public class VehiculeController {
     @PutMapping("{id}/desaffecter-agence")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public Vehicule desaffecterAgence(@PathVariable Long id) {
-        return iVehiculeService.desaffecterAgence(id);
+        return service.desaffecterAgence(id);
     }
     @Operation(summary = "Affecter une agence à un véhicule")
     @ApiResponse(responseCode = "204", description = "Véhicule affecté")
@@ -81,7 +80,7 @@ public class VehiculeController {
     @PutMapping("{id}/affecter-agence/{agenceId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public Vehicule affecterAgence(@PathVariable Long id, @PathVariable Long agenceId) {
-        return iVehiculeService.affecterAgence(id, agenceId);
+        return service.affecterAgence(id, agenceId);
     }
 
     @Operation(summary = "Affecter un équipement à un véhicule")
